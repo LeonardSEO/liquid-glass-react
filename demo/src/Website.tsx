@@ -39,9 +39,9 @@ function Gallery() {
 function Overview() {
   return <>
     <section className="site-hero">
-      <div className="hero-copy"><span className="eyebrow">Open source, for React</span><h1>Liquid<br />Glass</h1><p>Refracting glass for React interfaces.<br />Install the engine or copy the components as source.</p><a className="solid-link" href="?page=lab">Try it in the glass lab <span aria-hidden="true">↗</span></a></div>
+      <div className="hero-copy"><span className="eyebrow">Source available, for React</span><h1>Liquid<br />Glass</h1><p>Refracting glass for React interfaces.<br />Install the engine or copy the components as source.</p><a className="solid-link" href="?page=lab">Try it in the glass lab <span aria-hidden="true">↗</span></a></div>
       <LensCanvas hero />
-      <div className="hero-footer"><span>MIT licensed, for React 18 and up</span><a href="#material">Explore the material ↓</a></div>
+      <div className="hero-footer"><span>MITNC-1.0 licensed, for React 18 and up</span><a href="#material">Explore the material ↓</a></div>
     </section>
     <section id="material" className="material-section">
       <span className="eyebrow">Explore</span><div className="material-intro"><h2>Drag the glass<br />over real content</h2><p>Move glass over type. Slide it across colour. See it frost what’s underneath and pick up the light around it.</p></div>
@@ -127,6 +127,6 @@ export function Website() {
       {page === "lab" && <><header className="page-intro page-intro--lab"><span className="eyebrow">Try it</span><h1>The glass lab</h1><p>Pick a backdrop, a style and a tint. Move the shapes and see how the glass adapts.</p></header><section className="lab-workspace" aria-label="Glass playground"><LensCanvas /></section></>}
       {page === "showcase" && <Showcase />}
     </main>
-    <footer className="site-footer"><a href="?page=overview">◐ Liquid Glass</a><p>Matched against Apple’s glass in Chromium. Frosted glass in other browsers. <a href="?scene=ui">See the components</a>.</p><a href={repository}>Open source · MIT ↗</a></footer>
+    <footer className="site-footer"><a href="?page=overview">◐ Liquid Glass</a><p>Matched against Apple’s glass in Chromium. Frosted glass in other browsers. <a href="?scene=ui">See the components</a>.</p><a href={repository}>Source available · MITNC-1.0 ↗</a></footer>
   </div>
 }

@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/@vepando/liquid-glass-react"><img alt="npm" src="https://img.shields.io/npm/v/@vepando/liquid-glass-react?color=black" /></a>
   <a href="https://bundlephobia.com/package/@vepando/liquid-glass-react"><img alt="bundle size" src="https://img.shields.io/bundlephobia/minzip/@vepando/liquid-glass-react?color=black&label=gzip" /></a>
-  <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-black" />
+  <img alt="MITNC-1.0 license" src="https://img.shields.io/badge/license-MITNC--1.0-black" />
   <img alt="React 18+" src="https://img.shields.io/badge/React-18%2B-black" />
 </p>
 
@@ -383,4 +383,4 @@ with Apple. The macOS Tahoe wallpapers in the demo and in `docs/` are Apple's,
 are only used for the demo, and are not covered by this project's license or
 included in the npm package.
 
-[MIT](LICENSE) © Leonard van Hemert
+[MITNC-1.0](LICENSE) © Leonard van Hemert
