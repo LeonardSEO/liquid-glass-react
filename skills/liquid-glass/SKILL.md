@@ -116,4 +116,5 @@ is expected: only Blink renders SVG filters in `backdrop-filter`.
 | No refraction in Chrome, page visible "through" the glass | Backdrop root ancestor | Remove the filter/opacity/blend from the ancestor, or move the glass out of it |
 | Nested glass looks dark/empty | Inner glass is a child of outer glass | Make it a sibling positioned over it |
 | Too milky / too clear | Variant | Switch between `variant="regular"` and `"clear"` |
+| No bend or rim, and CSP errors in the console | The maps are `data:` images | Allow `img-src 'self' data:` |
 | Fixed-size element, want zero JS | - | `scripts/generate-displacement-map.py` + use the printed `scale` |

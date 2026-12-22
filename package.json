@@ -1,6 +1,6 @@
 {
   "name": "@vepando/liquid-glass-react",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Apple-style Liquid Glass for React: physically-based refraction (Snell's law), specular rim and touch-reactive glass via SVG backdrop-filter. No WebGL.",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Leonard van Hemert",
@@ -53,7 +53,7 @@
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs && vitest run",
-    "prepublishOnly": "npm run typecheck && npm run build",
+    "prepublishOnly": "npm test && npm run typecheck && npm run build",
     "registry:build": "npx shadcn@4.23.0 build registry.json --output demo/public/r",
     "skill:sync": "node scripts/sync-skill.mjs"
   },
@@ -73,6 +73,9 @@
     "tsup": "^8.5.0",
     "typescript": "^5.9.0",
     "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "esbuild": "^0.28.1"
   },
   "publishConfig": {
     "access": "public"

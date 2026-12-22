@@ -11,6 +11,12 @@ test("the skill's engine copy is generated from src", () => {
   for (const file of readdirSync("src")) {
     assert.equal(readFileSync(`${assets}/${file}`, "utf8"), readFileSync(`src/${file}`, "utf8"), `${file} is stale: run npm run skill:sync`)
   }
+  assert.equal(readFileSync("skills/liquid-glass/LICENSE", "utf8"), readFileSync("LICENSE", "utf8"), "run npm run skill:sync")
+})
+
+test("every component that is copied into a project names its license", () => {
+  // At the end, because the shadcn CLI drops a comment at the top of a file.
+  for (const file of readdirSync("registry/glass")) assert.match(readFileSync(`registry/glass/${file}`, "utf8"), /LicenseRef-MITNC-1\.0[^/]*\S+\n \*\/\n$/, file)
 })
 
 test("the registry asks for the engine version this repository builds", () => {

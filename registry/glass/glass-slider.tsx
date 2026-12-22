@@ -1,6 +1,7 @@
 "use client"
 
-import { type HTMLAttributes, type KeyboardEvent, type PointerEvent, forwardRef, useCallback, useEffect, useRef, useState } from "react"
+
+import { type HTMLAttributes, type KeyboardEvent, type PointerEvent, forwardRef, useCallback, useEffect, useReducer, useRef, useState } from "react"
 import { useLensThumb } from "@/registry/glass/glass-lens-thumb"
 import { useIsoLayoutEffect } from "@/registry/glass/glass-spring"
 
@@ -31,7 +32,11 @@ const OVERSHOOT = 18
 const FOLLOW = { stiffness: 900, damping: 48 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
-const decimals = (step: number) => (String(step).split(".")[1] ?? "").length
+/** Decimal places of a number, also when it prints as 1e-7. */
+const decimals = (n: number) => {
+  const [digits, exponent] = String(n).split("e-")
+  return (digits.split(".")[1] ?? "").length + Number(exponent ?? 0)
+}
 
 /**
  * An iOS 26 slider: a white capsule on a thin track that lifts into a clear
@@ -50,6 +55,9 @@ export const GlassSlider = forwardRef<HTMLDivElement, GlassSliderProps>(function
     name,
     className,
     onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onPointerCancel,
     onKeyDown,
     ...props
   },
@@ -64,7 +72,9 @@ export const GlassSlider = forwardRef<HTMLDivElement, GlassSliderProps>(function
   const track = useRef<HTMLSpanElement>(null)
   const fill = useRef<HTMLSpanElement>(null)
   const width = useRef(0)
-  const drag = useRef<number | null>(null)
+  const drag = useRef<{ pointer: number; from: number } | null>(null)
+  // Bumped after each interaction, so the thumb returns if a controlled `value` did not follow.
+  const [interactions, finished] = useReducer((n: number) => n + 1, 0)
 
   const thumb = useLensThumb({
     width: THUMB_WIDTH,
@@ -98,7 +108,7 @@ export const GlassSlider = forwardRef<HTMLDivElement, GlassSliderProps>(function
 
   const snap = (v: number) => {
     const stepped = min + Math.round((v - min) / step) * step
-    return clamp(Number(stepped.toFixed(decimals(step))), min, max)
+    return clamp(Number(stepped.toFixed(Math.max(decimals(step), decimals(min)))), min, max)
   }
 
   const setRoot = useCallback(
@@ -126,7 +136,7 @@ export const GlassSlider = forwardRef<HTMLDivElement, GlassSliderProps>(function
   // An outside change of `value` slides the thumb.
   useEffect(() => {
     if (drag.current === null) moveTo(xOf(value))
-  }, [value, moveTo, xOf])
+  }, [value, interactions, moveTo, xOf])
 
   const update = (next: number, stretch = 0) => {
     if (next !== valueRef.current) {
@@ -158,21 +168,35 @@ export const GlassSlider = forwardRef<HTMLDivElement, GlassSliderProps>(function
     onPointerDown?.(event)
     if (event.defaultPrevented || disabled || event.button !== 0) return
     event.currentTarget.setPointerCapture(event.pointerId)
-    drag.current = event.pointerId
+    drag.current = { pointer: event.pointerId, from: valueRef.current }
     thumb.press()
     follow(event)
   }
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (drag.current === event.pointerId) follow(event)
+    onPointerMove?.(event)
+    if (drag.current?.pointer === event.pointerId) follow(event)
   }
 
   const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    if (drag.current !== event.pointerId) return
+    onPointerUp?.(event)
+    if (drag.current?.pointer !== event.pointerId) return
     drag.current = null
     thumb.release()
     moveTo(xOf(valueRef.current))
     onValueCommit?.(valueRef.current)
+    finished()
+  }
+
+  // The browser took the touch over, to scroll the page: put the value back.
+  const handlePointerCancel = (event: PointerEvent<HTMLDivElement>) => {
+    onPointerCancel?.(event)
+    if (drag.current?.pointer !== event.pointerId) return
+    const { from } = drag.current
+    drag.current = null
+    thumb.release()
+    update(from)
+    finished()
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -192,6 +216,7 @@ export const GlassSlider = forwardRef<HTMLDivElement, GlassSliderProps>(function
     const snapped = snap(next)
     update(snapped)
     onValueCommit?.(snapped)
+    finished()
   }
 
   return (
@@ -210,14 +235,19 @@ export const GlassSlider = forwardRef<HTMLDivElement, GlassSliderProps>(function
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
       onKeyDown={handleKeyDown}
     >
       <span ref={track} className="glass-slider__track" aria-hidden="true">
         <span ref={fill} className="glass-slider__fill" />
       </span>
       {thumb.element}
-      {name !== undefined && <input type="hidden" name={name} value={value} />}
+      {name !== undefined && <input type="hidden" name={name} value={value} disabled={disabled} />}
     </div>
   )
 })
+
+/*!
+ * Liquid Glass for React, (c) 2026 Leonard van Hemert. SPDX-License-Identifier: LicenseRef-MITNC-1.0
+ * License: https://github.com/LeonardSEO/liquid-glass-react/blob/main/LICENSE
+ */

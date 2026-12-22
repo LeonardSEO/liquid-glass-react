@@ -1,5 +1,6 @@
 "use client"
 
+
 import { type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react"
 import { useLensTrack } from "@/registry/glass/glass-lens-track"
 import { type GlassMaterial, useGlassSurface } from "@/registry/glass/glass-material"
@@ -16,6 +17,8 @@ export type GlassTabBarProps = {
   items: GlassTabBarItem[]
   value: string
   onValueChange?: (value: string) => void
+  /** Navigates to an item's `href`, for client-side routers. Default: a normal page load. */
+  onNavigate?: (href: string) => void
   material?: GlassMaterial
   className?: string
   style?: CSSProperties
@@ -38,9 +41,11 @@ function ItemContent({ item }: { item: GlassTabBarItem }) {
  * that rises out of the bar while it is touched or travelling. Labels under
  * the lens switch to the accent colour.
  */
-export function GlassTabBar({ items, value, onValueChange, material = "bar", className, style, "aria-label": ariaLabel }: GlassTabBarProps) {
+export function GlassTabBar({ items, value, onValueChange, onNavigate, material = "bar", className, style, "aria-label": ariaLabel }: GlassTabBarProps) {
   const bar = useGlassSurface<HTMLDivElement>({ material })
-  const [current, setCurrent] = useState(value)
+  // A picked link shows as selected while its page loads; otherwise `value` decides.
+  const [leaving, setLeaving] = useState<string | undefined>(undefined)
+  const current = leaving ?? value
   const pendingHref = useRef<string | undefined>(undefined)
 
   const count = items.length
@@ -49,9 +54,11 @@ export function GlassTabBar({ items, value, onValueChange, material = "bar", cla
   const select = (index: number, navigate: boolean) => {
     const item = items[index]
     if (item.value === current) return
-    setCurrent(item.value)
     onValueChange?.(item.value)
-    if (navigate) pendingHref.current = item.href
+    if (navigate && item.href) {
+      setLeaving(item.value)
+      pendingHref.current = item.href
+    }
   }
 
   const track = useLensTrack({
@@ -62,14 +69,11 @@ export function GlassTabBar({ items, value, onValueChange, material = "bar", cla
     onSettle: () => {
       const href = pendingHref.current
       pendingHref.current = undefined
-      if (href) window.location.assign(href)
+      if (href) (onNavigate ?? ((to) => window.location.assign(to)))(href)
     },
   })
 
-  // Only an outside change of `value` moves the selection; the glass follows it.
-  useEffect(() => {
-    setCurrent(value)
-  }, [value])
+  useEffect(() => setLeaving(undefined), [value])
 
   // A real pointer was handled by the track and navigates once the glass has
   // settled. Keyboard activation reports detail 0 and follows the link natively.
@@ -93,7 +97,18 @@ export function GlassTabBar({ items, value, onValueChange, material = "bar", cla
   const list = items.map((item, index) => {
     if (links) {
       return (
-        <a key={item.value} className="glass-tab-bar__item" href={item.href} draggable={false} aria-current={item.value === current ? "page" : undefined}>
+        <a
+          key={item.value}
+          className="glass-tab-bar__item"
+          href={item.href}
+          draggable={false}
+          aria-current={item.value === current ? "page" : undefined}
+          onClick={(event) => {
+            if (event.detail > 0 || !onNavigate || !item.href || event.metaKey || event.ctrlKey || event.shiftKey) return
+            event.preventDefault()
+            onNavigate(item.href)
+          }}
+        >
           <ItemContent item={item} />
         </a>
       )
@@ -106,7 +121,7 @@ export function GlassTabBar({ items, value, onValueChange, material = "bar", cla
         className="glass-tab-bar__item"
         role="tab"
         aria-selected={selected}
-        tabIndex={selected ? 0 : -1}
+        tabIndex={index === activeIndex ? 0 : -1}
         onClick={(event) => {
           if (event.detail === 0) select(index, false)
         }}
@@ -147,3 +162,8 @@ export function GlassTabBar({ items, value, onValueChange, material = "bar", cla
     </div>
   )
 }
+
+/*!
+ * Liquid Glass for React, (c) 2026 Leonard van Hemert. SPDX-License-Identifier: LicenseRef-MITNC-1.0
+ * License: https://github.com/LeonardSEO/liquid-glass-react/blob/main/LICENSE
+ */

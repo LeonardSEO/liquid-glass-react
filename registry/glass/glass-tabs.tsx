@@ -1,5 +1,6 @@
 "use client"
 
+
 import { type ComponentProps, forwardRef } from "react"
 import { Tabs } from "@base-ui/react/tabs"
 import { cn } from "@/lib/utils"
@@ -13,7 +14,7 @@ function GlassTabsIndicator() {
     <Tabs.Indicator
       {...glass.rootProps}
       ref={glass.ref}
-      // Needs inline layout: the engine's unlayered `.lg` rules beat utilities.
+      // Inline layout, because the `.lg` rules of engine 1.3 beat utilities.
       style={{
         ...glass.rootProps.style,
         position: "absolute",
@@ -78,3 +79,8 @@ export const GlassTabsPanel = forwardRef<HTMLDivElement, WithStringClassName<Com
     />
   )
 })
+
+/*!
+ * Liquid Glass for React, (c) 2026 Leonard van Hemert. SPDX-License-Identifier: LicenseRef-MITNC-1.0
+ * License: https://github.com/LeonardSEO/liquid-glass-react/blob/main/LICENSE
+ */

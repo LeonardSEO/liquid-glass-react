@@ -7,7 +7,43 @@
  *   .lg__specular    generated rim highlight, angle-dependent
  *   .lg__glow        touch glow (interactive only)
  *   .lg__content     your children
+ *
+ * What a page may want to change on the element itself sits in a layer below
+ * Tailwind's utilities, so `className="absolute shadow-none"` works. The first
+ * line fixes the layer order for when this file loads before Tailwind. The
+ * nested name keeps Tailwind v3 from treating the block as its own directive.
  */
+@layer theme, base, components, utilities;
+
+@layer components.liquid-glass {
+  .lg {
+    position: relative;
+    box-shadow: var(--lg-shadow);
+    transform: translateZ(0) scale(1);
+    transition: transform 0.45s cubic-bezier(0.2, 1.6, 0.35, 1), box-shadow 0.3s ease;
+  }
+
+  .lg--interactive {
+    cursor: pointer;
+  }
+
+  .lg--pressed {
+    transform: translateZ(0) scale(1.06);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+
+  .lg--dark,
+  .lg--regular:where(.dark, [data-theme="dark"], .dark *, [data-theme="dark"] *),
+  .lg--clear:where(.dark, [data-theme="dark"], .dark *, [data-theme="dark"] *) {
+    color: #fff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lg {
+      transition: none;
+    }
+  }
+}
 
 .lg {
   --lg-tint: rgba(249, 249, 249, 0.48);
@@ -22,11 +58,7 @@
   --lg-px: 50%;
   --lg-py: 50%;
 
-  position: relative;
   isolation: isolate;
-  box-shadow: var(--lg-shadow);
-  transform: translateZ(0) scale(1);
-  transition: transform 0.45s cubic-bezier(0.2, 1.6, 0.35, 1), box-shadow 0.3s ease;
 }
 
 .lg__tint,
@@ -79,14 +111,8 @@
 }
 
 .lg--interactive {
-  cursor: pointer;
   touch-action: manipulation;
   user-select: none;
-}
-
-.lg--pressed {
-  transform: translateZ(0) scale(1.06);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 .lg--pressed .lg__glow {
@@ -118,13 +144,11 @@
   --lg-preset-brightness: 0.788;
   --lg-preset-specular: 0.025;
   --lg-tint: rgba(165, 165, 165, 0.1);
-  color: #fff;
 }
 
 .lg--clear:where(.dark, [data-theme="dark"], .dark *, [data-theme="dark"] *) {
   --lg-preset-brightness: 0.863;
   --lg-tint: rgba(0, 0, 0, 0.08);
-  color: #fff;
 }
 
 .lg:where(.dark, [data-theme="dark"], .dark *, [data-theme="dark"] *) {
@@ -148,7 +172,6 @@
   --lg-inner-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
   --lg-solid: rgb(22, 22, 24);
   --lg-solid-contrast: rgba(8, 8, 10, 0.92);
-  color: #fff;
 }
 
 /* Safari / Firefox: no SVG refraction, so lean on frost + a bit more tint. */
@@ -159,12 +182,6 @@
 
 .lg--dark:where(.lg--fallback) {
   --lg-tint: rgba(8, 8, 10, 0.8);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lg {
-    transition: none;
-  }
 }
 
 /*

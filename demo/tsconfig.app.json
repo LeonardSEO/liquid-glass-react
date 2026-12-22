@@ -30,5 +30,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "../registry"]
+  "include": ["src", "e2e", "../registry"]
 }

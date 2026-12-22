@@ -199,7 +199,11 @@ See every component, in light and dark, at the
 The tokens come along in `components/ui/glass-tokens.css`. Change the
 variables there to restyle every component. Dark mode follows a `.dark` class
 or `data-theme="dark"` on `<html>` or on any container, so one panel can be
-dark on a light page.
+dark on a light page. Menus and dialogs take on the theme of the container they
+are opened from.
+
+In a `GlassTabBar` with links, pass `onNavigate={(href) => router.push(href)}` to
+navigate with a client-side router instead of a page load.
 
 Surfaces use Apple's glass materials:
 
@@ -223,11 +227,15 @@ Set the size with CSS and pick the glass:
 
 | Prop | Default | Description |
 | --- | --- | --- |
-| `variant` | `"regular"` | `"regular"` (frosted, matched against macOS's `NSGlassEffectView`), `"clear"` (see-through, bends what is behind it) or `"identity"` (no glass) |
+| `variant` | `"regular"` | `"regular"` (frosted, matched against macOS's `NSGlassEffectView`), `"clear"` (see-through, bends what is behind it) , `"identity"` (no glass) or `"lens"` (a strong, advanced look without an Apple counterpart) |
 | `radius` | `32` | Corner radius in px; `999` for pills and circles; `"auto"` reads the CSS `border-radius` |
-| `tint` | none | Any CSS colour, ideally translucent |
+| `tint` | `"light"` | `"light"` (the variant's own tint), `"dark"` or any CSS colour, ideally translucent |
 | `interactive` | `false` | Press-to-grow and a touch glow, for controls |
 | `render` | | Render as another element, e.g. `render={<button type="button" />}` |
+
+Tailwind utilities such as `absolute` or `shadow-none` override the glass's own
+placement, shadow and transform: those sit in a CSS layer below them. In a
+project without Tailwind, any unlayered rule of yours wins as well.
 
 Every other `div` prop is passed through, and `ref` reaches the element.
 `interactive` adds the animation only: put a native button or link inside, or
@@ -312,6 +320,9 @@ one. Place it as a sibling on top instead of as a child.
 `.lg` in your own CSS: some minifiers collapse it to the prefixed form only,
 which Chromium ignores. Set `--lg-backdrop-override` instead.
 
+**No bending or rim under a Content Security Policy.** The maps are `data:`
+images, so the policy needs `img-src 'self' data:`.
+
 **It looks like a tinted rectangle.** Glass needs something to bend: it shows
 over images, text and edges, not over a flat colour.
 
@@ -363,6 +374,7 @@ npm run build           # tsup → dist/ (ESM, CJS, types, style.css)
 npm run registry:build  # shadcn registry → demo/public/r
 npm run skill:sync      # copies src/ into the skill; tests fail if it is stale
 cd demo && npm install && npm run dev
+npm run test:e2e        # in demo/: browser tests (first: npx playwright install chromium)
 ```
 
 | Path | Contents |
@@ -371,6 +383,10 @@ cd demo && npm install && npm run dev
 | `registry/glass/` | The shadcn components; `registry.json` lists them |
 | `demo/` | The Vite demo site, deployed to GitHub Pages from `main` |
 | `skills/liquid-glass/` | The skill for AI coding agents |
+
+To release, raise the version in `package.json` and `registry.json` and run
+`npm publish` before you push to `main`: the site and its component registry only
+deploy once that version is on npm.
 
 The demo imports the package by name and Vite points that name at `src/`, so
 changes to the library reload instantly. `?scene=ui` shows the components and

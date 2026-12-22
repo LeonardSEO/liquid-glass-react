@@ -57,13 +57,16 @@ export type LiquidGlassHandle = {
   wrap: (children?: ReactNode) => ReactNode
 }
 
+/** The value, unless it would make the optics throw while React renders. */
+const usable = (value: number | undefined, valid: (n: number) => boolean) => (value !== undefined && Number.isFinite(value) && valid(value) ? value : undefined)
+
 export function useLiquidGlass({
   variant = "regular",
   radius: radiusOption = "auto",
   bezel: bezelOption,
   thickness: thicknessOption,
   tint = "light",
-  ior = 1.5,
+  ior: iorOption,
   profile = "squircle",
   refraction: refractionOption,
   dispersion: dispersionOption,
@@ -85,8 +88,9 @@ export function useLiquidGlass({
 
   const size = useMeasuredGlass(element)
   const radius = radiusOption === "auto" ? size?.radius : radiusOption
-  const bezelToken = bezelOption ?? size?.bezel
-  const thicknessToken = thicknessOption ?? size?.thickness
+  const bezelToken = usable(bezelOption ?? size?.bezel, () => true)
+  const thicknessToken = usable(thicknessOption ?? size?.thickness, (n) => n >= 0)
+  const ior = usable(iorOption, (n) => n > 0) ?? 1.5
 
   const maps = useMemo(() => {
     if (variant === "identity" || !size || radius === undefined) return null

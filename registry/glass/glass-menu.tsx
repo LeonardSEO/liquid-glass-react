@@ -1,10 +1,11 @@
 "use client"
 
+
 import { type ComponentProps, type ForwardedRef, type ReactNode, forwardRef } from "react"
 import { Menu } from "@base-ui/react/menu"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { cn } from "@/lib/utils"
-import { type GlassMaterial, GlassStack, type WithStringClassName, useGlassSurface } from "@/registry/glass/glass-material"
+import { type GlassMaterial, GlassStack, type WithStringClassName, useGlassSurface, usePortalTheme } from "@/registry/glass/glass-material"
 
 export const GlassMenu = Menu.Root
 
@@ -34,11 +35,13 @@ export type GlassMenuContentProps = WithStringClassName<ComponentProps<typeof Me
  * size while the button fades, so the button seems to become the menu.
  */
 export const GlassMenuContent = forwardRef<HTMLDivElement, GlassMenuContentProps>(function GlassMenuContent(props, forwardedRef) {
+  const { marker, portal } = usePortalTheme()
   // The menu is portalled out of any surrounding glass, so it has a backdrop
   // of its own even when its trigger sits on a toolbar or card.
   return (
     <GlassStack.Provider value={false}>
-      <MenuPanel {...props} forwardedRef={forwardedRef} />
+      <span ref={marker} hidden />
+      <MenuPanel {...props} forwardedRef={forwardedRef} portalRef={portal} />
     </GlassStack.Provider>
   )
 })
@@ -50,11 +53,12 @@ function MenuPanel({
   className,
   children,
   forwardedRef,
+  portalRef,
   ...props
-}: GlassMenuContentProps & { forwardedRef: ForwardedRef<HTMLDivElement> }) {
+}: GlassMenuContentProps & { forwardedRef: ForwardedRef<HTMLDivElement>; portalRef: (element: HTMLElement | null) => void }) {
   const glass = useGlassSurface<HTMLDivElement>({ material, forwardedRef })
   return (
-    <Menu.Portal>
+    <Menu.Portal ref={portalRef}>
       <Menu.Positioner
         className="glass-menu-positioner"
         side={side}
@@ -103,3 +107,8 @@ export const GlassMenuGroup = Menu.Group
 export function GlassMenuGroupLabel({ className, ...props }: WithStringClassName<ComponentProps<typeof Menu.GroupLabel>>) {
   return <Menu.GroupLabel className={cn("glass-menu__group-label", className)} {...props} />
 }
+
+/*!
+ * Liquid Glass for React, (c) 2026 Leonard van Hemert. SPDX-License-Identifier: LicenseRef-MITNC-1.0
+ * License: https://github.com/LeonardSEO/liquid-glass-react/blob/main/LICENSE
+ */
