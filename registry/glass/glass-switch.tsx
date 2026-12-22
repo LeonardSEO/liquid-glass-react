@@ -82,9 +82,10 @@ export const GlassSwitch = forwardRef<HTMLButtonElement, GlassSwitchProps>(funct
   }
 
   const handlePointerUp = (event: PointerEvent<HTMLButtonElement>, cancelled: boolean) => {
+    // Also for a press the app cancelled, so the click that follows is ignored too.
+    releasedAt.current = event.timeStamp
     if (press.current !== event.pointerId) return
     press.current = null
-    releasedAt.current = event.timeStamp
     thumb.release()
     const rect = event.currentTarget.getBoundingClientRect()
     const outside =

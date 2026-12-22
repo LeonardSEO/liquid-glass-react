@@ -61,6 +61,16 @@ test("letting go far from a switch cancels it", () => {
   expect(onCheckedChange).not.toHaveBeenCalled()
 })
 
+test("a press the app cancels does not toggle a switch", () => {
+  const onCheckedChange = vi.fn()
+  render(<GlassSwitch aria-label="Wi-Fi" onPointerDown={(event) => event.preventDefault()} onCheckedChange={onCheckedChange} />)
+  const control = screen.getByRole("switch")
+  fireEvent.pointerDown(control, { pointerId: 1, button: 0 })
+  fireEvent.pointerUp(control, { pointerId: 1, button: 0 })
+  fireEvent.click(control, { detail: 1 })
+  expect(onCheckedChange).not.toHaveBeenCalled()
+})
+
 test("the switch and slider pass on pointer handlers", () => {
   const handlers = () => ({ onPointerDown: vi.fn(), onPointerMove: vi.fn(), onPointerUp: vi.fn(), onPointerCancel: vi.fn() })
   const forSwitch = handlers()
