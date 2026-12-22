@@ -1,9 +1,10 @@
 "use client"
 
+
 import "@vepando/liquid-glass-react/style.css"
 import "./glass-tokens.css"
 
-import { type ForwardedRef, createContext, useCallback, useContext } from "react"
+import { type ForwardedRef, createContext, useCallback, useContext, useRef } from "react"
 import { type GlassVariant, type LiquidGlassOptions, useLiquidGlass } from "@vepando/liquid-glass-react"
 
 export type GlassMaterial = "regular" | "clear" | "bar"
@@ -19,6 +20,20 @@ export type WithStringClassName<T> = Omit<T, "className"> & { className?: string
  * inset glass without a backdrop of their own.
  */
 export const GlassStack = createContext(false)
+
+/**
+ * Carries a dark container's theme into a portal, which leaves that container.
+ * Render `<span ref={marker} hidden />` in place and pass `portal` as the portal's ref.
+ */
+export function usePortalTheme() {
+  const marker = useRef<HTMLSpanElement>(null)
+  const portal = useCallback((element: HTMLElement | null) => {
+    const scope = marker.current?.closest('.dark, [data-theme="dark"]')
+    // A scope around the portal as well, such as <html>, already applies.
+    if (element && scope && !scope.contains(element)) element.dataset.theme = "dark"
+  }, [])
+  return { marker, portal }
+}
 
 type GlassSurfaceOptions<T> = Omit<LiquidGlassOptions, "radius"> & {
   material?: GlassMaterial
@@ -46,3 +61,8 @@ export function useGlassSurface<T extends HTMLElement>({ material = "regular", f
     },
   }
 }
+
+/*!
+ * Liquid Glass for React, (c) 2026 Leonard van Hemert. SPDX-License-Identifier: LicenseRef-MITNC-1.0
+ * License: https://github.com/LeonardSEO/liquid-glass-react/blob/main/LICENSE
+ */

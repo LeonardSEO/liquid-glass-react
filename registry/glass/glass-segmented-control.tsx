@@ -1,5 +1,6 @@
 "use client"
 
+
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useState } from "react"
 import { useLensTrack } from "@/registry/glass/glass-lens-track"
 
@@ -48,6 +49,10 @@ export function GlassSegmentedControl({
 
   const count = items.length
   const activeIndex = Math.max(0, items.findIndex((item) => item.value === current))
+
+  // The selected segment takes keyboard focus, or the first one that can.
+  const usable = (item?: GlassSegmentedControlItem) => item !== undefined && !item.disabled
+  const tabStop = items[activeIndex]?.value === current && usable(items[activeIndex]) ? activeIndex : items.findIndex(usable)
 
   /** Selects a segment and returns where the glass belongs. */
   const select = (index: number) => {
@@ -98,7 +103,7 @@ export function GlassSegmentedControl({
               type="button"
               role="radio"
               aria-checked={selected}
-              tabIndex={selected ? 0 : -1}
+              tabIndex={index === tabStop ? 0 : -1}
               disabled={disabled || item.disabled}
               className="glass-segmented__item"
               data-selected={selected ? "" : undefined}
@@ -120,7 +125,12 @@ export function GlassSegmentedControl({
           </span>
         ))}
       </div>
-      {name !== undefined && current !== undefined && <input type="hidden" name={name} value={current} />}
+      {name !== undefined && current !== undefined && <input type="hidden" name={name} value={current} disabled={disabled} />}
     </div>
   )
 }
+
+/*!
+ * Liquid Glass for React, (c) 2026 Leonard van Hemert. SPDX-License-Identifier: LicenseRef-MITNC-1.0
+ * License: https://github.com/LeonardSEO/liquid-glass-react/blob/main/LICENSE
+ */

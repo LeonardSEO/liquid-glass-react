@@ -1,5 +1,6 @@
 "use client"
 
+
 import { type ComponentProps, type ReactNode, forwardRef } from "react"
 import { Toolbar } from "@base-ui/react/toolbar"
 import { mergeProps } from "@base-ui/react/merge-props"
@@ -48,3 +49,8 @@ export const GlassToolbarButton = forwardRef<HTMLButtonElement, GlassToolbarButt
 export function GlassToolbarSeparator({ className, ...props }: WithStringClassName<ComponentProps<typeof Toolbar.Separator>>) {
   return <Toolbar.Separator className={cn("glass-toolbar__separator", className)} {...props} />
 }
+
+/*!
+ * Liquid Glass for React, (c) 2026 Leonard van Hemert. SPDX-License-Identifier: LicenseRef-MITNC-1.0
+ * License: https://github.com/LeonardSEO/liquid-glass-react/blob/main/LICENSE
+ */

@@ -10,7 +10,12 @@ export function getGlassMaps(shape: GlassShape, optics: OpticsOptions, lightAngl
   const dpr = Math.min(2, window.devicePixelRatio || 1)
   const key = [shape.width, shape.height, shape.radius, optics.bezel, optics.thickness, optics.ior, optics.profile, lightAngle, dpr].join("|")
   const cached = cache.get(key)
-  if (cached) return cached
+  if (cached) {
+    // Back to the end of the queue, so a resize cannot push out maps in use.
+    cache.delete(key)
+    cache.set(key, cached)
+    return cached
+  }
 
   const displacement = buildDisplacementMap(shape, optics)
   const specular = buildSpecularMap(shape, { angle: lightAngle, rimWidth: 1.2, glowWidth: Math.min(20, Math.max(4, optics.bezel * 0.6)) }, dpr)

@@ -32,6 +32,9 @@ jobs:
         run: npm test
       - name: Check library types
         run: npm run typecheck
+      # The components install this version from npm, so publish it before they go live.
+      - name: Check that this engine version is on npm
+        run: npm view "@vepando/liquid-glass-react@$(node -p "require('./package.json').version")" version | grep .
       - name: Build component registry
         run: npm run registry:build
       - name: Build demo

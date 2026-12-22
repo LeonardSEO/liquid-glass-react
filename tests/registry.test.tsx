@@ -1,4 +1,4 @@
-import { createRef } from "react"
+import { createRef, useState } from "react"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { expect, test, vi } from "vitest"
 import { GlassButton } from "../registry/glass/glass-button"
@@ -95,7 +95,11 @@ const tabBarItems = [
 
 test("the tab bar exposes one selected tab and moves it with the arrow keys", () => {
   const onValueChange = vi.fn()
-  render(<GlassTabBar aria-label="Sections" items={tabBarItems} value="home" onValueChange={onValueChange} />)
+  function Bar() {
+    const [value, setValue] = useState("home")
+    return <GlassTabBar aria-label="Sections" items={tabBarItems} value={value} onValueChange={(next) => (setValue(next), onValueChange(next))} />
+  }
+  render(<Bar />)
   const tabs = screen.getAllByRole("tab")
   expect(tabs).toHaveLength(3)
   expect(tabs[0].getAttribute("aria-selected")).toBe("true")

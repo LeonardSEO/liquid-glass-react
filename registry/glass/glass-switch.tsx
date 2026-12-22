@@ -1,5 +1,6 @@
 "use client"
 
+
 import { type ButtonHTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent, forwardRef, useCallback, useEffect, useRef, useState } from "react"
 import { useLensThumb } from "@/registry/glass/glass-lens-thumb"
 
@@ -23,6 +24,10 @@ const THUMB_WIDTH = THUMB_HEIGHT * (54 / 35)
 const LIFT = 35 / THUMB_HEIGHT
 const OFF_X = INSET + THUMB_WIDTH / 2
 const ON_X = TRACK_WIDTH - OFF_X
+/** How far outside the switch a swipe may end, in px. Letting go further away cancels. */
+const REACH = 40
+/** A click this soon after a release, in ms, belongs to that release. */
+const CLICK_DELAY = 500
 
 /**
  * An iOS 26 switch: a white capsule at rest that turns into a clear glass
@@ -30,7 +35,7 @@ const ON_X = TRACK_WIDTH - OFF_X
  * glass while held, toggles on release and turns white again once it lands.
  */
 export const GlassSwitch = forwardRef<HTMLButtonElement, GlassSwitchProps>(function GlassSwitch(
-  { checked: checkedProp, defaultChecked = false, onCheckedChange, name, value = "on", disabled, className, style, onPointerDown, onKeyDown, onClick, ...props },
+  { checked: checkedProp, defaultChecked = false, onCheckedChange, name, value = "on", disabled, className, style, onPointerDown, onPointerUp, onPointerCancel, onKeyDown, onClick, ...props },
   forwardedRef,
 ) {
   const [uncontrolled, setUncontrolled] = useState(defaultChecked)
@@ -38,6 +43,7 @@ export const GlassSwitch = forwardRef<HTMLButtonElement, GlassSwitchProps>(funct
   // What the track shows: changes as the thumb sets off, not when it lands.
   const [shown, setShown] = useState(checked)
   const press = useRef<number | null>(null)
+  const releasedAt = useRef(-Infinity)
   const checkedRef = useRef(checked)
   checkedRef.current = checked
 
@@ -78,16 +84,21 @@ export const GlassSwitch = forwardRef<HTMLButtonElement, GlassSwitchProps>(funct
   const handlePointerUp = (event: PointerEvent<HTMLButtonElement>, cancelled: boolean) => {
     if (press.current !== event.pointerId) return
     press.current = null
+    releasedAt.current = event.timeStamp
     thumb.release()
-    if (cancelled) settle(checkedRef.current)
+    const rect = event.currentTarget.getBoundingClientRect()
+    const outside =
+      event.clientX < rect.left - REACH || event.clientX > rect.right + REACH || event.clientY < rect.top - REACH || event.clientY > rect.bottom + REACH
+    if (cancelled || outside) settle(checkedRef.current)
     else commit(!checkedRef.current)
   }
 
-  // Pointers are handled above; a click with detail 0 comes from the keyboard
-  // or assistive technology.
+  // Releasing a pointer is handled above. Other clicks come from the keyboard,
+  // assistive technology or a label.
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event)
-    if (event.defaultPrevented || disabled || event.detail > 0) return
+    if (event.defaultPrevented || disabled) return
+    if (event.detail > 0 && event.timeStamp - releasedAt.current < CLICK_DELAY) return
     commit(!checkedRef.current)
   }
 
@@ -109,14 +120,25 @@ export const GlassSwitch = forwardRef<HTMLButtonElement, GlassSwitchProps>(funct
       className={["glass-switch", className].filter(Boolean).join(" ")}
       style={style}
       onPointerDown={handlePointerDown}
-      onPointerUp={(event) => handlePointerUp(event, false)}
-      onPointerCancel={(event) => handlePointerUp(event, true)}
+      onPointerUp={(event) => {
+        onPointerUp?.(event)
+        handlePointerUp(event, false)
+      }}
+      onPointerCancel={(event) => {
+        onPointerCancel?.(event)
+        handlePointerUp(event, true)
+      }}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
     >
       <span className="glass-switch__track" aria-hidden="true" />
       {thumb.element}
-      {name !== undefined && checked && <input type="hidden" name={name} value={value} />}
+      {name !== undefined && checked && <input type="hidden" name={name} value={value} disabled={disabled} />}
     </button>
   )
 })
+
+/*!
+ * Liquid Glass for React, (c) 2026 Leonard van Hemert. SPDX-License-Identifier: LicenseRef-MITNC-1.0
+ * License: https://github.com/LeonardSEO/liquid-glass-react/blob/main/LICENSE
+ */

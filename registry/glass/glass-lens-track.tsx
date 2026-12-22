@@ -1,6 +1,7 @@
 "use client"
 
-import { type CSSProperties, type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
+
+import { type CSSProperties, type PointerEvent, type ReactNode, useCallback, useEffect, useReducer, useRef, useState } from "react"
 import { useLiquidGlass } from "@vepando/liquid-glass-react"
 import { lensOptics } from "@/registry/glass/glass-lens-thumb"
 import { createSpring, isSettled, prefersReducedMotion, snapSpring, stepSpring, useAnimationFrames, useIsoLayoutEffect } from "@/registry/glass/glass-spring"
@@ -67,6 +68,9 @@ export function useLensTrack({ count, activeIndex, onPick, onSettle, pad = 4, le
   const releasing = useRef(false)
   const drag = useRef<{ pointer: number; startX: number; pressed: number; onActive: boolean; moved: boolean } | null>(null)
 
+  // Bumped after each pick, so the glass returns if `activeIndex` did not follow.
+  const [picks, picked] = useReducer((n: number) => n + 1, 0)
+
   const activeRef = useRef(activeIndex)
   activeRef.current = activeIndex
   const callbacks = useRef({ onPick, onSettle })
@@ -131,9 +135,13 @@ export function useLensTrack({ count, activeIndex, onPick, onSettle, pad = 4, le
       const next = { width, height, slot: (width - pad * 2) / count }
       metrics.current = next
       setSize((old) => (old.width === width && old.height === height && old.slot === next.slot ? old : next))
-      if (x.current.value === x.current.target && grow.current.value === 0 && !drag.current) {
+      if (drag.current) return
+      if (x.current.value === x.current.target && grow.current.value === 0) {
         snapSpring(x.current, center(activeRef.current))
         paint()
+      } else {
+        // Still travelling: land where the slot is now.
+        x.current.target = center(activeRef.current)
       }
     }
     measure()
@@ -169,7 +177,7 @@ export function useLensTrack({ count, activeIndex, onPick, onSettle, pad = 4, le
   // outside) still has to bring the glass along.
   useEffect(() => {
     if (!drag.current && x.current.target !== center(activeIndex) && metrics.current.slot) moveTo(activeIndex)
-  }, [activeIndex, center, moveTo])
+  }, [activeIndex, picks, center, moveTo])
 
   // In layout px, so a scaled ancestor does not throw the glass off.
   const localX = (event: PointerEvent<HTMLElement>) => {
@@ -222,6 +230,7 @@ export function useLensTrack({ count, activeIndex, onPick, onSettle, pad = 4, le
     const target = d.moved ? indexAt(x.current.target) : d.pressed
     const chosen = callbacks.current.onPick(target)
     moveTo(typeof chosen === "number" ? chosen : target)
+    picked()
   }
 
   const lensRef = lens.ref
@@ -274,3 +283,8 @@ export function useLensTrack({ count, activeIndex, onPick, onSettle, pad = 4, le
     moveTo,
   }
 }
+
+/*!
+ * Liquid Glass for React, (c) 2026 Leonard van Hemert. SPDX-License-Identifier: LicenseRef-MITNC-1.0
+ * License: https://github.com/LeonardSEO/liquid-glass-react/blob/main/LICENSE
+ */

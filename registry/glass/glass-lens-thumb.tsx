@@ -1,5 +1,6 @@
 "use client"
 
+
 import { type ReactNode, useCallback, useRef } from "react"
 import { useLiquidGlass } from "@vepando/liquid-glass-react"
 import "@/registry/glass/glass-material"
@@ -165,3 +166,8 @@ export function useLensThumb({ width, height, lift, centerY, initialX = 0, move 
 
   return { element, place, moveTo, press, release, target: () => x.current.target }
 }
+
+/*!
+ * Liquid Glass for React, (c) 2026 Leonard van Hemert. SPDX-License-Identifier: LicenseRef-MITNC-1.0
+ * License: https://github.com/LeonardSEO/liquid-glass-react/blob/main/LICENSE
+ */

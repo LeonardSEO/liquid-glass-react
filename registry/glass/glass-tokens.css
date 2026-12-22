@@ -3,6 +3,21 @@
  * every glass component. Rules use `.lg.glass-*` so they win over the engine's
  * own rules regardless of import order.
  */
+@layer theme, base, components, utilities;
+
+/* Placement of the controls, in a layer so utilities such as `absolute` and `w-40` win. */
+@layer components {
+  .glass-tab-bar,
+  .glass-switch,
+  .glass-slider,
+  .glass-segmented {
+    position: relative;
+  }
+
+  .glass-slider {
+    width: 100%;
+  }
+}
 
 :root {
   --glass-radius-sm: 0.75rem;
@@ -110,7 +125,6 @@
 }
 
 .glass-tab-bar {
-  position: relative;
   display: inline-block;
   color: var(--glass-foreground);
   touch-action: pan-y;
@@ -175,7 +189,6 @@
 
 /* Switch: a 63 × 28 track with a capsule that turns into a glass lens while touched. */
 .glass-switch {
-  position: relative;
   display: inline-block;
   flex: none;
   width: 63px;
@@ -271,9 +284,7 @@
 /* Slider: a 6px track whose filled part follows a lens thumb. */
 .glass-slider {
   --glass-lens-glow: 0 7px 18px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.06);
-  position: relative;
   display: block;
-  width: 100%;
   min-width: 80px;
   height: 28px;
   /* The lens is placed for this height, so flex layouts must not squeeze it. */
@@ -329,7 +340,6 @@
 
 /* Segmented control: a 30px track with a white pill that rises into a lens. */
 .glass-segmented {
-  position: relative;
   display: inline-block;
   height: 30px;
   min-height: 30px;
@@ -567,7 +577,9 @@
 .glass-input .glass-input__clear {
   display: inline-flex;
   flex: none;
-  padding: 0;
+  /* A 24px target around the 17px mark, without moving it. */
+  padding: 3.5px;
+  margin: -3.5px;
   border: 0;
   background: none;
   color: var(--glass-input-clear);
@@ -590,6 +602,21 @@
   }
 }
 
+/* Panels that can outgrow the screen: the content scrolls inside the glass, so tint and rim stay put. */
+.lg.glass-dialog,
+.lg.glass-menu {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lg.glass-dialog > .lg__content,
+.lg.glass-menu > .lg__content {
+  height: auto;
+  min-height: 0;
+  overflow: auto;
+}
+
 /*
  * Menu: a glass panel laid over its trigger. It starts clipped to the
  * trigger's capsule (--anchor-width/height come from the positioner) and
@@ -607,10 +634,8 @@
   --glass-menu-right: calc(100% - var(--anchor-width));
   --glass-menu-from: inset(var(--glass-menu-top) var(--glass-menu-right) var(--glass-menu-bottom) var(--glass-menu-left) round calc(var(--anchor-height) / 2));
   position: relative;
-  display: block;
   min-width: max(220px, var(--anchor-width));
   max-height: var(--available-height);
-  overflow: auto;
   border-radius: 26px;
   outline: none;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -734,3 +759,8 @@
     color: HighlightText;
   }
 }
+
+/*!
+ * Liquid Glass for React, (c) 2026 Leonard van Hemert. SPDX-License-Identifier: LicenseRef-MITNC-1.0
+ * License: https://github.com/LeonardSEO/liquid-glass-react/blob/main/LICENSE
+ */

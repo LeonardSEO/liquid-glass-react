@@ -1,5 +1,6 @@
 "use client"
 
+
 import { type ComponentProps, type ReactNode, forwardRef } from "react"
 import { Button } from "@base-ui/react/button"
 import { mergeProps } from "@base-ui/react/merge-props"
@@ -61,3 +62,8 @@ export const GlassButton = forwardRef<HTMLElement, GlassButtonProps>(function Gl
     </Button>
   )
 })
+
+/*!
+ * Liquid Glass for React, (c) 2026 Leonard van Hemert. SPDX-License-Identifier: LicenseRef-MITNC-1.0
+ * License: https://github.com/LeonardSEO/liquid-glass-react/blob/main/LICENSE
+ */

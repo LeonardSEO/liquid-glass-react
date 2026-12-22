@@ -6,3 +6,4 @@ const target = new URL("../skills/liquid-glass/assets/", import.meta.url)
 
 for (const file of readdirSync(target)) rmSync(new URL(file, target))
 for (const file of readdirSync(source)) cpSync(new URL(file, source), new URL(file, target))
+cpSync(new URL("../LICENSE", import.meta.url), new URL("../LICENSE", target))

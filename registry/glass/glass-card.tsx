@@ -1,5 +1,6 @@
 "use client"
 
+
 import { type ComponentProps, forwardRef } from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { cn } from "@/lib/utils"
@@ -40,3 +41,8 @@ export function GlassCardContent({ className, ...props }: ComponentProps<"div">)
 export function GlassCardFooter({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("flex items-center gap-2 p-6 pt-0", className)} {...props} />
 }
+
+/*!
+ * Liquid Glass for React, (c) 2026 Leonard van Hemert. SPDX-License-Identifier: LicenseRef-MITNC-1.0
+ * License: https://github.com/LeonardSEO/liquid-glass-react/blob/main/LICENSE
+ */

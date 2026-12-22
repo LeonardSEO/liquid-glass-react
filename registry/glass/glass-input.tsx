@@ -1,5 +1,6 @@
 "use client"
 
+
 import { type ChangeEvent, type ComponentProps, type ReactNode, forwardRef, useCallback, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 import { type GlassMaterial, useGlassSurface } from "@/registry/glass/glass-material"
@@ -92,3 +93,8 @@ export const GlassInput = forwardRef<HTMLInputElement, GlassInputProps>(function
     </div>
   )
 })
+
+/*!
+ * Liquid Glass for React, (c) 2026 Leonard van Hemert. SPDX-License-Identifier: LicenseRef-MITNC-1.0
+ * License: https://github.com/LeonardSEO/liquid-glass-react/blob/main/LICENSE
+ */

@@ -1,5 +1,6 @@
 "use client"
 
+
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 
 export type SpringConfig = { stiffness: number; damping: number }
@@ -57,3 +58,8 @@ export function useAnimationFrames(frame: (dt: number) => boolean) {
 
   return useMemo(() => ({ start, stop }), [start, stop])
 }
+
+/*!
+ * Liquid Glass for React, (c) 2026 Leonard van Hemert. SPDX-License-Identifier: LicenseRef-MITNC-1.0
+ * License: https://github.com/LeonardSEO/liquid-glass-react/blob/main/LICENSE
+ */
