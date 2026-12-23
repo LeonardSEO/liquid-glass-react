@@ -1,6 +1,7 @@
 ---
 name: liquid-glass
 description: Implement Apple-style "Liquid Glass" (iOS 26 / macOS 26) for web UI - navbars, tab bars, pills, buttons, cards, sheets, modals - with physically-based rim refraction (Snell's law over a squircle bezel), frosted centre, angle-dependent specular rim and touch interaction, using a React component that generates SVG displacement maps per element and applies them via backdrop-filter. No WebGL, no html2canvas, no per-frame JS. Use whenever the user asks for "liquid glass", Apple-style glass UI, glassmorphism that should actually refract, or says an existing glass effect "is just blur", bends in the wrong place, shows no bend at all, or looks like a fish-eye.
+license: LicenseRef-MITNC-1.0 (see LICENSE)
 ---
 
 # Liquid Glass
@@ -30,8 +31,8 @@ import { LiquidGlass } from "@vepando/liquid-glass-react"
 The bundle is marked `"use client"`, so it can be used directly from
 Next.js server components.
 
-Alternative (no dependency): copy all of `assets/` into one folder in the
-project, import from its `index.ts`, and import `liquid-glass.css` once.
+Alternative (no dependency): copy all of `assets/` and `LICENSE` into one
+folder in the project, import from its `index.ts`, and import `liquid-glass.css` once.
 
 ## Step 1b - Need real controls or your own element?
 
