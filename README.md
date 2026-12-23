@@ -399,4 +399,8 @@ with Apple. The macOS Tahoe wallpapers in the demo and in `docs/` are Apple's,
 are only used for the demo, and are not covered by this project's license or
 included in the npm package.
 
-[MITNC-1.0](LICENSE) © Leonard van Hemert
+[MITNC-1.0](LICENSE) © Leonard van Hemert. This is a source-available license:
+MIT-style terms for everyone except Anthropic and its affiliates. In components
+you install through the shadcn CLI, keeping the short notice at the end of each
+file is enough; you don't need to add the full license text. Versions up to
+1.3.0 were released under MIT.

@@ -86,3 +86,19 @@ is furnished to do so, subject to the following conditions:
    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
    OR THE USE OR OTHER DEALINGS IN THE WORK.
+
+------------------------------------------------------------------------
+
+ADDITIONAL PERMISSION FOR LIQUID GLASS FOR REACT
+
+This permission is granted by the copyright holder on top of MITNC-1.0. It
+is not part of the MITNC-1.0 text above and does not change it.
+
+When you copy or install individual source files of the Work into a project,
+such as the components of its shadcn registry, you meet the notice
+requirement of Section 1 for those files by keeping the notice each of them
+carries: the copyright line, the identifier LicenseRef-MITNC-1.0 and the
+link to this license. That notice includes this license, with Section 2, by
+reference. Those files remain subject to Section 2.
+
+This permission covers every version of the Work released under MITNC-1.0.
